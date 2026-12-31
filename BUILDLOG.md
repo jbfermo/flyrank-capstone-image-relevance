@@ -12,7 +12,7 @@ AI used: Claude.
 - Chose and downloaded 50 Pexels images and recorded their sources.
 - Labelled the correct image for each eval post before seeing match results.
 - Ran the system, tests and evaluation, and checked the review API and tenant keys.
-- [Anything you changed in the code, posts or labels]
+- Updated the README, evidence and design doc with my own results.
 
 ## Where AI was wrong or unclear
 - It suggested a short Pexels page link that it had not verified.
@@ -23,11 +23,11 @@ AI used: Claude.
 
 ## Problems and fixes
 - My API key ended up in `.env.example`. GitHub push protection blocked it;
-  I rewrote the unpushed commits and [replaced the key].
+  I rewrote the unpushed commits and replaced the key.
 - The eval file had `"null"` as text instead of `null`; a path check caught it.
 - A blurred wolf was classified as a dog (confidence 0.45). The low-confidence
   flag stopped it from being used.
-- A deer-folder photo was labelled "nyala" (an antelope). [What you decided]
+- A deer-folder photo was labelled "nyala" (an antelope). I kept it, as the model may be right.
 - The photos were 144 MB, so I resized them to 640 px before committing.
   The script overwrote the originals.
 
