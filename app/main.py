@@ -3,9 +3,10 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
-from app.db.models import AICall, ImageMeta, Job, Post
+from app.db.models import AICall, ImageMeta, Job, Post, Suggestion
 from app.db.session import SessionLocal
 from app.services.match import NotReady, judge, record, suggest
+from app.services.review import Conflict, decide, describe
 
 app = FastAPI(title="Image Relevance Engine")
 
@@ -126,3 +127,41 @@ def check_image(post_id: int, candidate: Candidate, db=Depends(get_db)):
     response = record(db, post.id, match)
     db.commit()
     return response
+
+
+class ReviewNote(BaseModel):
+    note: str | None = Field(default=None, max_length=500)
+
+
+def find_suggestion(db, suggestion_id: int) -> Suggestion:
+    suggestion = db.get(Suggestion, suggestion_id)
+    if not suggestion:
+        raise HTTPException(404, "Suggestion not found")
+    return suggestion
+
+
+def review(db, suggestion_id: int, decision: str, data: ReviewNote | None) -> dict:
+    try:
+        return decide(db, find_suggestion(db, suggestion_id), decision, data.note if data else None)
+    except Conflict as error:
+        raise HTTPException(409, str(error))
+
+
+@app.get("/suggestions")
+def list_suggestions(db=Depends(get_db)):
+    return [describe(db, s) for s in db.scalars(select(Suggestion).order_by(Suggestion.id))]
+
+
+@app.get("/suggestions/{suggestion_id}")
+def get_suggestion(suggestion_id: int, db=Depends(get_db)):
+    return describe(db, find_suggestion(db, suggestion_id))
+
+
+@app.post("/suggestions/{suggestion_id}/approve")
+def approve(suggestion_id: int, data: ReviewNote | None = None, db=Depends(get_db)):
+    return review(db, suggestion_id, "approved", data)
+
+
+@app.post("/suggestions/{suggestion_id}/reject")
+def reject(suggestion_id: int, data: ReviewNote | None = None, db=Depends(get_db)):
+    return review(db, suggestion_id, "rejected", data)
