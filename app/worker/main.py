@@ -24,6 +24,7 @@ def main():
         with SessionLocal() as db:
             job = db.scalar(select(Job).where(Job.status == "queued").order_by(Job.id).limit(1))
             if job:
+                db.info["tenant"] = job.tenant_id  # the job only touches its own tenant
                 try:
                     (run_embed_job if job.type == "embed" else run_job)(db, job)
                     logging.info("job %s %s: %s/%s", job.id, job.status, job.done, job.total)

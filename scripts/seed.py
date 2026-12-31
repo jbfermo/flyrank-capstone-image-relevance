@@ -7,6 +7,7 @@ from app.db.models import Post
 from app.db.session import SessionLocal
 
 with SessionLocal() as db:
+    db.info["tenant"] = "default"
     added = 0
     for item in json.loads(Path("data/posts.json").read_text(encoding="utf-8")):
         if not db.scalar(select(Post.id).where(Post.title == item["title"])):

@@ -1,7 +1,7 @@
 from datetime import datetime
 
-from sqlalchemy import JSON, ForeignKey, UniqueConstraint, func
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy import JSON, ForeignKey, UniqueConstraint, event, func
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, with_loader_criteria
 
 
 class Base(DeclarativeBase):
@@ -85,7 +85,8 @@ class Job(Row, Base):
     total: Mapped[int] = mapped_column(default=0)
     done: Mapped[int] = mapped_column(default=0)
     error: Mapped[str | None]
-    idempotency_key: Mapped[str] = mapped_column(unique=True)
+    idempotency_key: Mapped[str]
+    __table_args__ = (UniqueConstraint("tenant_id", "idempotency_key", name="uq_jobs_tenant_key"),)
 
 
 class AICall(Row, Base):
@@ -95,3 +96,20 @@ class AICall(Row, Base):
     model: Mapped[str]
     tokens: Mapped[int]
     cost_usd: Mapped[float]
+
+
+# Tenant isolation: a session with info["tenant"] only reads and writes that tenant's rows.
+# Only the worker and tests use sessions without a tenant.
+@event.listens_for(Session, "do_orm_execute")
+def _filter_by_tenant(state):
+    tenant = state.session.info.get("tenant")
+    if tenant and not state.execution_options.get("all_tenants"):
+        state.statement = state.statement.options(
+            with_loader_criteria(Row, lambda cls: cls.tenant_id == tenant, include_aliases=True))
+
+
+@event.listens_for(Session, "before_flush")
+def _stamp_tenant(session, context, instances):
+    if tenant := session.info.get("tenant"):
+        for row in session.new:
+            row.tenant_id = tenant

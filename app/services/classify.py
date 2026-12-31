@@ -23,11 +23,18 @@ class BudgetExceeded(Exception):
 
 def calls_today(db) -> int:
     start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0, tzinfo=None)
-    return db.scalar(select(func.count()).select_from(AICall).where(AICall.created_at >= start))
+    query = select(func.count()).select_from(AICall).where(AICall.created_at >= start)
+    return db.scalar(query.execution_options(all_tenants=True))
+
+
+def image_root(tenant: str) -> Path:
+    """Each tenant has its own image folder."""
+    base = Path(settings.image_dir)
+    return base if tenant == "default" else base.parent / "tenants" / tenant / "images"
 
 
 def register_images(db) -> list[Image]:
-    root = Path(settings.image_dir)
+    root = image_root(db.info.get("tenant", "default"))
     images = []
     for path in sorted(root.rglob("*")):
         if path.suffix.lower() not in gemini.MIME:
@@ -90,7 +97,7 @@ def run_job(db, job: Job, model_call=gemini.classify, sleep=time.sleep):
             # already classified images are skipped, so re-running is safe
             if not db.scalar(select(ImageMeta.id).where(ImageMeta.image_id == image.id)):
                 try:
-                    save(db, image, call_model(db, job, Path(settings.image_dir) / image.path,
+                    save(db, image, call_model(db, job, image_root(job.tenant_id) / image.path,
                                                model_call, sleep))
                 except (httpx.HTTPError, ValidationError):
                     failed.append(image.path)

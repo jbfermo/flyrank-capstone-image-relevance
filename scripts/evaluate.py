@@ -38,6 +38,7 @@ def load():
     settings.similarity_threshold = 0.0  # collect verdicts without the threshold rule
     cases = []
     with SessionLocal() as db:
+        db.info["tenant"] = "default"
         for label in labels:
             post = db.scalar(select(Post).where(Post.title == posts[label["post_id"]]).limit(1))
             if not post:

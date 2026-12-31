@@ -6,6 +6,8 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql+psycopg://app:app@localhost:5432/app"
     gemini_api_key: str = ""
+    # "api-key:tenant" pairs. These are demo keys: change them outside local use.
+    tenant_api_keys: str = "demo-key:default,other-key:other"
     vision_model: str = "gemini-3.5-flash-lite"
     embedding_model: str = "gemini-embedding-001"
     similarity_threshold: float = 0.60  # placeholder until tuned on eval data

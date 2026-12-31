@@ -2,15 +2,19 @@ run: docker compose up --build
 seed: docker compose exec api python -m scripts.seed
 test: docker compose run --rm api python -m pytest
 base_url: http://localhost:8000
+headers:
+  X-API-Key: demo-key
 endpoints:
   - GET /health
   - POST /images/batch
   - POST /embeddings/batch
   - GET /jobs/{job_id}
+  - GET /images/metadata
   - GET /posts
   - GET /posts/{post_id}/images
   - POST /posts/{post_id}/check
   - GET /suggestions
+  - GET /suggestions/{suggestion_id}
   - POST /suggestions/{suggestion_id}/approve
   - POST /suggestions/{suggestion_id}/reject
   - GET /costs

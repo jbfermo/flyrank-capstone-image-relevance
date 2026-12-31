@@ -1,8 +1,10 @@
 from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
+from app.config import settings
 from app.db.models import AICall, ImageMeta, Job, Post, Suggestion
 from app.db.session import SessionLocal
 from app.services.match import NotReady, judge, record, suggest
@@ -11,8 +13,19 @@ from app.services.review import Conflict, decide, describe
 app = FastAPI(title="Image Relevance Engine")
 
 
-def get_db():
+api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
+
+
+def get_tenant(key: str | None = Depends(api_key_header)) -> str:
+    keys = dict(pair.strip().split(":", 1) for pair in settings.tenant_api_keys.split(","))
+    if key not in keys:
+        raise HTTPException(401, "Missing or unknown X-API-Key")
+    return keys[key]
+
+
+def get_db(tenant: str = Depends(get_tenant)):
     with SessionLocal() as db:
+        db.info["tenant"] = tenant
         yield db
 
 

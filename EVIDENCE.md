@@ -107,7 +107,7 @@ ix_image_metadata_subject                 image_metadata
 embeddings_owner_type_owner_id_model_key  embeddings        (one per item and model)
 suggestions_post_id_image_id_key          suggestions
 reviews_suggestion_id_key                 reviews           (one review per suggestion)
-jobs_idempotency_key_key                  jobs              (a retried request queues once)
+uq_jobs_tenant_key                        jobs              (a retried request queues once per tenant)
 ix_jobs_status                            jobs
 ix_ai_calls_job_id                        ai_calls
 ```
@@ -120,6 +120,10 @@ POST /suggestions/4/approve -> 409 {"detail": "The guard refused this pairing, s
 GET  /suggestions/4         -> 200 {"image": "wolf/pexels-davidohboy-7516971.jpg",
   "guard_accepted": false, "reasons": ["Subject mismatch: expected red fox, detected wolf"]}
 ```
+
+### [x] Isolated tenants
+`test_tenants_cannot_see_each_others_data` passed (13 passed in total).
+With `other-key`, `GET /posts` returns `[]`.
 
 ## Quality and documentation
 ### [x] Labeled eval set; top-1 precision in README
