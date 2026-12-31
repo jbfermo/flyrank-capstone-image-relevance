@@ -18,7 +18,8 @@ You need Docker Desktop and a free Gemini API key from https://aistudio.google.c
 3. In a second terminal: `docker compose exec api python -m scripts.seed`
 4. Open http://localhost:8000/docs
 5. `POST /images/batch` with any new `idempotency-key` (e.g. `batch-1`). Wait until
-   `GET /jobs/{id}` says done (5+ minutes, because calls are spaced for rate limits).
+   `GET /jobs/{id}`, using the `id` from the response, says done (5+ minutes,
+   because calls are spaced for rate limits).
 6. `POST /embeddings/batch` with a new key (e.g. `embed-1`) and wait again (7+ minutes).
 7. `GET /posts/{id}/images`, then approve or reject under `/suggestions`.
 
@@ -33,13 +34,14 @@ or its similarity is below the threshold. Every failed rule is reported.
 20 hand-labelled posts, split into tune and test.
 
 - Threshold: 0.69
-- Tune top-1 precision: 6/7 = 0.86
-- Test top-1 precision: 5/7 = 0.71
+- Tune top-1 precision: 4/7 = 0.57
+- Test top-1 precision: 4/7 = 0.57
 - Test correct refusals: 3/3
 
-Both test misses returned the correct animal but a different photo from the label.
-Any threshold from 0.50 to 0.88 scored the same on the tune posts, so the subject
-check, not the threshold, does most of the rejecting. The test set is small.
+Every miss returned the correct animal but a different photo from the label.
+An earlier run on full-size images scored 0.71 on test; results can vary between
+model runs. Any threshold from 0.50 to 0.875 scored the same on the tune posts, so
+the subject check, not the threshold, does most of the rejecting. The test set is small.
 
 ## Limitations
 - The post subject is supplied by the author, not extracted from the text.
