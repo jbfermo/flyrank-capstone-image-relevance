@@ -34,13 +34,14 @@ or its similarity is below the threshold. Every failed rule is reported.
 20 hand-labelled posts, split into tune and test.
 
 - Threshold: 0.69
-- Tune top-1 precision: 6/7 = 0.86
-- Test top-1 precision: 5/7 = 0.71
+- Tune top-1 precision: 4/7 = 0.57
+- Test top-1 precision: 4/7 = 0.57
 - Test correct refusals: 3/3
 
-Both test misses returned the correct animal but a different photo from the label.
-Any threshold from 0.50 to 0.88 scored the same on the tune posts, so the subject
-check, not the threshold, does most of the rejecting. The test set is small.
+Every miss returned the correct animal but a different photo from the label.
+An earlier run on full-size images scored 0.71 on test; results can vary between
+model runs. Any threshold from 0.50 to 0.875 scored the same on the tune posts, so
+the subject check, not the threshold, does most of the rejecting. The test set is small.
 
 ## Limitations
 - The post subject is supplied by the author, not extracted from the text.
