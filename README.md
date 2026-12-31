@@ -11,12 +11,15 @@ Layers: `app/main.py` (HTTP), `app/services` (logic), `app/db` (data), `app/guar
 `app/providers` (Gemini), `app/worker` (background jobs).
 
 ## Run
+You need Docker Desktop and a free Gemini API key from https://aistudio.google.com.
+
 1. `cp .env.example .env` and set `GEMINI_API_KEY`.
 2. `docker compose up --build`
 3. In a second terminal: `docker compose exec api python -m scripts.seed`
 4. Open http://localhost:8000/docs
-5. `POST /images/batch` with an idempotency key; wait until `GET /jobs/{id}` says done.
-6. `POST /embeddings/batch`; wait again.
+5. `POST /images/batch` with any new `idempotency-key` (e.g. `batch-1`). Wait until
+   `GET /jobs/{id}` says done (5+ minutes, because calls are spaced for rate limits).
+6. `POST /embeddings/batch` with a new key (e.g. `embed-1`) and wait again (7+ minutes).
 7. `GET /posts/{id}/images`, then approve or reject under `/suggestions`.
 
 Tests: `docker compose run --rm api python -m pytest`
@@ -29,15 +32,21 @@ or its similarity is below the threshold. Every failed rule is reported.
 ## Evaluation
 20 hand-labelled posts, split into tune and test.
 
-- Threshold: TODO
-- Test top-1 precision: TODO
-- Test correct refusals: TODO
+- Threshold: 0.69
+- Tune top-1 precision: 6/7 = 0.86
+- Test top-1 precision: 5/7 = 0.71
+- Test correct refusals: 3/3
+
+Both test misses returned the correct animal but a different photo from the label.
+Any threshold from 0.50 to 0.88 scored the same on the tune posts, so the subject
+check, not the threshold, does most of the rejecting. The test set is small.
 
 ## Limitations
 - The post subject is supplied by the author, not extracted from the text.
 - Subjects match through a small synonym table.
 - A confident but wrong vision label can pass the guard.
 - The eval set is small, and several photos can suit one post although only one is labelled.
+- The eval posts were drafted by AI after it had seen the image captions, which may make matching easier.
 - Tables carry `tenant_id`, but there is no authentication or tenant isolation.
 - Cosine similarity is computed in Python; fine for about 50 images, not for large libraries.
 - A single worker is assumed. Failure alerts are log lines only.

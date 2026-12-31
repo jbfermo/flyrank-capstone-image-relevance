@@ -1,5 +1,33 @@
 # Build log
 
-## Entry 1
-AI (Claude) generated the initial scaffold, design doc, guard and tests.
-What I reviewed or changed: TODO
+AI used: Claude.
+
+## What AI did
+- Wrote the application code, tests, design doc and README.
+- Drafted the 20 blog posts, after it had seen the image captions, which may make matching easier.
+- Suggested the eval method and helped assemble EVIDENCE.md.
+
+## What I did
+- Chose and downloaded 50 Pexels images and recorded their sources.
+- Labelled the correct image for each eval post before seeing match results.
+- Ran the system, tests and evaluation, and checked the review API.
+- [Anything you changed in the code, posts or labels]
+
+## Where AI was wrong or unclear
+- It suggested a short Pexels page link that it had not verified.
+- Its image and source-link instructions were confusing, and it wrote several
+  scripts before settling on one that used my existing files.
+
+## Problems and fixes
+- My API key ended up in `.env.example`. GitHub push protection blocked it;
+  I rewrote the unpushed commits and [replaced the key].
+- The eval file had `"null"` as text instead of `null`; a path check caught it.
+- A blurred wolf was classified as a dog (confidence 0.45). The low-confidence
+  flag stopped it from being used.
+- A deer-folder photo was labelled "nyala" (an antelope). [What you decided]
+
+## Results and limits
+- Test top-1 precision 5/7 (0.71), correct refusals 3/3.
+- Both misses showed the right animal but a different photo from my label.
+- The eval set is small, and the subject check depends on an author-supplied
+  post subject.
